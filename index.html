@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -8,43 +9,101 @@
 <title>せどり補助ツール</title>
 <style>
   * { box-sizing: border-box; }
+
   body {
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    margin: 0; padding: 16px; background: #f5f5f5; color: #222;
+    margin: 0;
+    padding: 16px;
+    background: #f5f5f5;
+    color: #222;
   }
+
   h1 { font-size: 22px; margin: 4px 0 14px; }
+
   #reader {
-    width: 100%; min-height: 80px; margin: 12px 0;
-    border-radius: 10px; overflow: hidden; background: #111;
+    width: 100%;
+    min-height: 80px;
+    margin: 12px 0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #111;
   }
+
   #reader video { object-fit: cover; }
+
   button, a.btn {
-    display: block; width: 100%; margin: 8px 0; padding: 15px;
-    font-size: 16px; text-align: center; border: 0; border-radius: 9px;
-    background: #0071e3; color: #fff; text-decoration: none;
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 15px;
+    font-size: 16px;
+    text-align: center;
+    border: 0;
+    border-radius: 9px;
+    background: #0071e3;
+    color: #fff;
+    text-decoration: none;
   }
+
+  /* 読み取りボタンを最初から青く、タップ可能にする */
+  #startBtn {
+    background-color: #0071e3 !important;
+    color: #ffffff !important;
+    opacity: 1 !important;
+    display: block !important;
+    pointer-events: auto !important;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    z-index: 10;
+  }
+
+  #startBtn:disabled {
+    opacity: 1 !important;
+  }
+
   button:disabled { opacity: .5; }
   button.sub, a.sub { background: #555; }
+
   input {
-    width: 100%; padding: 14px; font-size: 18px; margin: 5px 0 12px;
-    border: 1px solid #bbb; border-radius: 8px; background: #fff;
+    width: 100%;
+    padding: 14px;
+    font-size: 18px;
+    margin: 5px 0 12px;
+    border: 1px solid #bbb;
+    border-radius: 8px;
+    background: #fff;
   }
+
   label { font-size: 14px; color: #555; }
+
   #msg {
-    min-height: 42px; padding: 9px 10px; margin: 10px 0;
-    font-size: 14px; line-height: 1.5; color: #333;
-    background: #e9eef5; border-radius: 8px;
+    min-height: 42px;
+    padding: 9px 10px;
+    margin: 10px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+    background: #e9eef5;
+    border-radius: 8px;
   }
+
   .note { font-size: 13px; color: #666; line-height: 1.6; }
 </style>
 </head>
 <body>
+
 <h1>せどり補助ツール</h1>
 
 <div id="reader"></div>
-<button id="startBtn">📷 バーコードを読み取る</button>
-<button id="stopBtn" class="sub" disabled>カメラ停止</button>
-<div id="msg" role="status" aria-live="polite">「バーコードを読み取る」を押してください。</div>
+
+<button id="startBtn" type="button">📷 バーコードを読み取る</button>
+<button id="stopBtn" class="sub" type="button" disabled>カメラ停止</button>
+
+<div id="msg" role="status" aria-live="polite">
+「バーコードを読み取る」を押してください。
+</div>
 
 <label for="code">バーコード（ISBN / JAN）</label>
 <input id="code" inputmode="numeric" autocomplete="off" placeholder="読み取り結果、または手入力">
@@ -54,7 +113,7 @@
 
 <a id="productBtn" class="btn" href="https://www.amazon.co.jp/" target="_blank" rel="noopener">Amazonの商品ページを開く</a>
 <a id="sellerBtn" class="btn sub" href="https://sellercentral.amazon.co.jp/" target="_blank" rel="noopener">セラーセントラルで商品検索</a>
-<button id="copyBtn" class="sub">ASINをコピー</button>
+<button id="copyBtn" class="sub" type="button">ASINをコピー</button>
 
 <p class="note">
 ※ iPhoneでカメラを使うには、SafariでHTTPSのページとして開く必要があります。<br>
@@ -63,6 +122,7 @@
 </p>
 
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
 <script>
 'use strict';
 
@@ -87,6 +147,7 @@ function isbn13to10(code) {
 function updateLinks() {
   const code = $('code').value.trim().replace(/\s/g, '');
   let asin = $('asin').value.trim();
+
   if (!asin && code) {
     const converted = isbn13to10(code);
     if (converted) {
@@ -94,9 +155,11 @@ function updateLinks() {
       $('asin').value = converted;
     }
   }
+
   $('productBtn').href = asin
     ? 'https://www.amazon.co.jp/dp/' + encodeURIComponent(asin)
     : 'https://www.amazon.co.jp/s?k=' + encodeURIComponent(code);
+
   const key = asin || code;
   $('sellerBtn').href = key
     ? 'https://sellercentral.amazon.co.jp/product-search/search?q=' + encodeURIComponent(key)
@@ -107,43 +170,41 @@ async function stopScan(showMessage = true) {
   if (scanner && scanning) {
     try {
       await scanner.stop();
-    } catch (e) {
-      // すでに停止している場合は続行
-    }
+    } catch (e) {}
   }
+
   if (scanner) {
     try {
       await scanner.clear();
-    } catch (e) {
-      // 表示領域が未初期化の場合は続行
-    }
+    } catch (e) {}
   }
+
   scanner = null;
   scanning = false;
   starting = false;
   $('startBtn').disabled = false;
   $('stopBtn').disabled = true;
+
   if (showMessage) setMessage('カメラを停止しました。');
 }
 
 async function startScan() {
   if (scanning || starting) return;
 
-  // iPhone SafariではHTTPSが必須。localhost以外のfile://も対象外。
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-    setMessage('カメラを使えません。SafariでHTTPSのページを開いてください。HTMLファイルを直接開く方法ではカメラが使えない場合があります。');
+    setMessage('カメラを使えません。SafariでHTTPSのページを開いてください。');
     return;
   }
 
   if (!window.Html5Qrcode) {
-    setMessage('読み取りプログラムを読み込めませんでした。インターネット接続を確認して、ページを再読み込みしてください。');
+    setMessage('読み取りプログラムを読み込めませんでした。インターネット接続を確認して再読み込みしてください。');
     return;
   }
 
   starting = true;
   $('startBtn').disabled = true;
   $('stopBtn').disabled = false;
-  setMessage('カメラを起動しています。Safariの許可画面が出たら「許可」を選んでください。');
+  setMessage('カメラを起動しています。許可画面が出たら「許可」を選んでください。');
 
   try {
     scanner = new Html5Qrcode('reader', { verbose: false });
@@ -167,6 +228,7 @@ async function startScan() {
       },
       async decodedText => {
         if (!scanning) return;
+
         const result = String(decodedText).trim();
         $('code').value = result;
         $('asin').value = '';
@@ -174,16 +236,16 @@ async function startScan() {
         setMessage('読み取り成功：' + result);
         await stopScan(false);
       },
-      () => {
-        // 読み取り途中の未検出エラーは通常動作なので表示しない
-      }
+      () => {}
     );
 
     scanning = true;
     starting = false;
     setMessage('カメラ起動中です。バーコードを枠の中に合わせてください。');
+
   } catch (e) {
     const detail = e && e.message ? e.message : String(e);
+
     scanner = null;
     scanning = false;
     starting = false;
@@ -193,10 +255,10 @@ async function startScan() {
     if (detail.toLowerCase().includes('permission') ||
         detail.toLowerCase().includes('denied') ||
         detail.toLowerCase().includes('notallowed')) {
-      setMessage('カメラが許可されていません。iPhoneの「設定」→「アプリ」→「Safari」→「カメラ」、またはSafariのWebサイト設定でカメラを許可してください。');
+      setMessage('カメラが許可されていません。iPhoneの設定からSafariのカメラを許可してください。');
     } else if (detail.toLowerCase().includes('notfound') ||
                detail.toLowerCase().includes('device')) {
-      setMessage('カメラが見つかりませんでした。ほかのアプリでカメラを使用中でないか確認してください。');
+      setMessage('カメラが見つかりませんでした。');
     } else {
       setMessage('カメラを起動できませんでした。HTTPS接続・Safariのカメラ許可を確認してください。詳細：' + detail);
     }
@@ -207,15 +269,19 @@ $('code').addEventListener('input', () => {
   $('asin').value = '';
   updateLinks();
 });
+
 $('asin').addEventListener('input', updateLinks);
 $('startBtn').addEventListener('click', startScan);
 $('stopBtn').addEventListener('click', () => stopScan());
+
 $('copyBtn').addEventListener('click', async () => {
   const value = $('asin').value.trim();
+
   if (!value) {
-    setMessage('コピーするASINがありません。ISBN-13を入力するか、ASINを入力してください。');
+    setMessage('コピーするASINがありません。');
     return;
   }
+
   try {
     await navigator.clipboard.writeText(value);
     setMessage('ASINをコピーしました。');
@@ -228,5 +294,6 @@ $('copyBtn').addEventListener('click', async () => {
 
 updateLinks();
 </script>
+
 </body>
 </html>
